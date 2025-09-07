@@ -13,7 +13,7 @@ client = OpenAI(api_key="sk-proj-_2BxX_6zSmO8vGVZcez1u14YgELP7J-qPyJVSCxCmU-WJQI
 
 # 🎙️ Vosk model
 samplerate = 16000
-vosk_model_path = "/Users/cengizhankaraman/Downloads/vosk-model-small-tr-0.3"
+vosk_model_path = "/Users/pelinkonak/UnityChatBot/Server/ChatbotAPI/vosk-model-small-tr-0.3"
 model = vosk.Model(vosk_model_path)
 
 app = FastAPI()

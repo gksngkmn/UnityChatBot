@@ -17,15 +17,13 @@ public static class AudioHelper
             using (var ms = new MemoryStream(data))
             using (var reader = new BinaryReader(ms))
             {
+                // WAV header bilgilerini oku
                 reader.BaseStream.Seek(22, SeekOrigin.Begin);
                 ushort channels = reader.ReadUInt16();
-
                 int sampleRate = reader.ReadInt32();
 
                 reader.BaseStream.Seek(34, SeekOrigin.Begin);
                 ushort bitsPerSample = reader.ReadUInt16();
-
-                Debug.Log($"WAV HEADER => sampleRate: {sampleRate}, channels: {channels}, bitsPerSample: {bitsPerSample}");
 
                 if (bitsPerSample != 16)
                 {
@@ -33,7 +31,7 @@ public static class AudioHelper
                     return null;
                 }
 
-                // "data" chunk'ı bulun
+                // "data" chunk'ını bul
                 reader.BaseStream.Seek(12, SeekOrigin.Begin);
                 while (new string(reader.ReadChars(4)) != "data")
                 {
@@ -42,9 +40,8 @@ public static class AudioHelper
                 }
 
                 int dataSize = reader.ReadInt32();
-                Debug.Log($"Audio byte count: {dataSize}");
-
                 byte[] rawData = reader.ReadBytes(dataSize);
+
                 int totalSamples = rawData.Length / 2;
                 float[] samples = new float[totalSamples];
 
@@ -58,7 +55,7 @@ public static class AudioHelper
                 var clip = AudioClip.Create(clipName, samplesPerChannel, channels, sampleRate, false);
                 clip.SetData(samples, 0);
 
-                Debug.Log($"AudioClip oluşturuldu: süresi = {clip.length:F2}s, sampleRate = {sampleRate}, channels = {channels}");
+                Debug.Log($"AudioClip oluşturuldu: {clip.length:F2}s, {sampleRate}Hz, {channels}ch");
                 return clip;
             }
         }
