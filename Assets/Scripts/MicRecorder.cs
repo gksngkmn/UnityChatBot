@@ -13,6 +13,17 @@ public class MicRecorder : MonoBehaviour
     private string micDevice;
     private bool isRecording = false;
 
+    // 📌 Seçilen kategori burada tutulacak
+    private string selectedDiscipline = "general"; 
+    // Varsayılan "general", UI'dan kullanıcı butona basınca değişecek
+
+    // 🎯 UI Butonları burayı çağıracak
+    public void SetDiscipline(string discipline)
+    {
+        selectedDiscipline = discipline.ToLower();
+        Debug.Log("📌 Kategori seçildi: " + selectedDiscipline);
+    }
+
     // 🎙️ Basınca kayıt başlasın
     public void StartRecording()
     {
@@ -38,7 +49,7 @@ public class MicRecorder : MonoBehaviour
         isRecording = false;
         Debug.Log("🛑 Kayıt durdu, backend'e gönderiliyor...");
 
-        byte[] wavData = WavUtility.FromAudioClip(recording); // WavUtility lazım
+        byte[] wavData = WavUtility.FromAudioClip(recording); 
         StartCoroutine(SendToChat(wavData));
     }
 
@@ -47,8 +58,12 @@ public class MicRecorder : MonoBehaviour
         WWWForm form = new WWWForm();
         form.AddBinaryData("file", wavData, "recording.wav", "audio/wav");
 
-        // ⚠️ Burada kendi IP adresini kullan (192.168.x.x)
-        UnityWebRequest req = UnityWebRequest.Post("http://192.168.1.6:8000/chat", form);
+        // 📌 KATEGORİYİ BACKEND'E EKLE
+        form.AddField("discipline", selectedDiscipline);
+
+        // ⚠️ SUNUCU ADRESİNİ KENDİNE GÖRE AYARLA
+        UnityWebRequest req = UnityWebRequest.Post("http://127.0.0.1:8000/chat", form);
+
 
         yield return req.SendWebRequest();
 
